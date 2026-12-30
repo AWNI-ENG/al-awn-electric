@@ -1,0 +1,23 @@
+<?php
+
+use App\Http\Controllers\CourseController;
+use App\Http\Controllers\PageController;
+use Illuminate\Support\Facades\Route;
+
+Route::controller(PageController::class)->group(function () {
+    Route::get('/', 'home')->name('home');
+    Route::get('/about', 'about')->name('about');
+    Route::get('/contact', 'contact')->name('contact');
+});
+
+Route::view('/faq', 'pages.faq')->name('faq');
+
+Route::resource('courses', CourseController::class)->only(['index', 'show']);
+
+Route::get('/courses/category/{stage}', [CourseController::class, 'byStage'])
+    ->whereIn('stage', ['primary', 'preparatory', 'secondary', 'university'])
+    ->name('courses.stage');
+
+Route::fallback(function () {
+    return response()->view('errors.404', [], 404);
+});
